@@ -22,6 +22,31 @@ internet route. Includes a free S3 gateway endpoint.
 
 Outputs: vpc_id, vpc_cidr_block, azs, public_subnet_ids, private_subnet_ids, private_route_table_id
 
+## app
+
+Public load balancer in front of auto-scaling web servers in private subnets.
+Costs money while running. Added in v1.1.0.
+
+    module "app" {
+      source = "git::https://github.com/meridian-platform-sp/meridian-terraform-modules.git//modules/app?ref=v1.1.0"
+
+      name               = "meridian-dev"
+      vpc_id             = module.network.vpc_id
+      public_subnet_ids  = module.network.public_subnet_ids
+      private_subnet_ids = module.network.private_subnet_ids
+    }
+
+| Input | Required | Default | Notes |
+|---|---|---|---|
+| name | yes | | Name prefix for every resource |
+| vpc_id | yes | | From the network module |
+| public_subnet_ids | yes | | For the load balancer, at least 2 |
+| private_subnet_ids | yes | | For the servers |
+| instance_type | no | t4g.micro | Must be an ARM type |
+| instance_count | no | 2 | 1 to 4 |
+
+Outputs: url, app_security_group_id
+
 ## Versions
 
 - Patch (v1.0.1): bug fix, safe to take

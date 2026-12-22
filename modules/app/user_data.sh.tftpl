@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+# Amazon Linux packages live in S3, so this works with no internet access
+dnf install -y nginx
+
+# Ask AWS which server this is
+TOKEN=$(curl -sf -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 300" http://169.254.169.254/latest/api/token)
+ID=$(curl -sf -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+AZ=$(curl -sf -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/availability-zone)
+
+cat > /usr/share/nginx/html/index.html <<HTML
+<!doctype html>
+<title>Meridian Freight</title>
+<body style="font-family: sans-serif; text-align: center; margin-top: 15vh">
+<h1>Meridian Freight: shipment tracking</h1>
+<p>Environment: <b>${name}</b></p>
+<p>Served by <b>$ID</b> in <b>$AZ</b></p>
+</body>
+HTML
+
+systemctl enable --now nginx
