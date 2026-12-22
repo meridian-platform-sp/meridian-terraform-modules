@@ -1,0 +1,9 @@
+# Terraform working files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+
+# Modules don't lock provider versions; the environments that call them do
+.terraform.lock.hcl
