@@ -47,6 +47,33 @@ Costs money while running. Added in v1.1.0.
 
 Outputs: url, app_security_group_id
 
+## database
+
+Private PostgreSQL database. Only the security groups you list can connect, and
+AWS keeps the password in Secrets Manager. Costs money while running. Added in v1.2.0.
+
+    module "database" {
+      source = "git::https://github.com/meridian-platform-sp/meridian-terraform-modules.git//modules/database?ref=v1.2.0"
+
+      name                    = "meridian-dev"
+      vpc_id                  = module.network.vpc_id
+      private_subnet_ids      = module.network.private_subnet_ids
+      allowed_security_groups = { app = module.app.app_security_group_id }
+    }
+
+| Input | Required | Default | Notes |
+|---|---|---|---|
+| name | yes | | Name prefix for every resource |
+| vpc_id | yes | | From the network module |
+| private_subnet_ids | yes | | At least 2 |
+| allowed_security_groups | yes | | Label = security group ID |
+| instance_class | no | db.t4g.micro | Database size |
+| storage_gb | no | 20 | 20 to 100 |
+| multi_az | no | false | Standby copy in a second zone |
+| protected | no | true | Blocks deletion, keeps a final snapshot |
+
+Outputs: address, port, database_name, secret_arn
+
 ## Versions
 
 - Patch (v1.0.1): bug fix, safe to take
